@@ -1,20 +1,23 @@
 ﻿# Kaira Systems
 
-An independent software house building across disciplines — **AI governance & safety**, **developer tooling**, **games**, and **computer-vision metrology** — united by deterministic, verifiable engineering.
+An independent Finnish software house building **open-source AI developer tooling**, **security-first systems**, and **simulation-driven games** — united by deterministic, verifiable engineering.
 
-## What We Build
+## Open Source
 
-- **AI Agent Governance & Safety (*HavuMind*)** — Safety-first, local-first agent control planes, preflight validation boundaries, sandboxed skill evolution, and fail-closed auditability before live runtime authority.
-- **AI Developer Tooling & Open Source ([`priima-kit`](https://github.com/kairasystems/priima-kit))** — Deterministic anti-cheating guardrails, cross-model code review runners, and high-rigor TDD workflows for AI-assisted software engineering.
-- **Games & Interactive Worlds (*Neversame*)** — Systemic, turn-based and simulation-driven games built on authoritative **Rust** cores (`unsafe_code = "forbid"`) with **Godot 4** presentation layers.
-- **Precision Vision & Metrology (*TCG Metrology Engine*)** — Deterministic sub-pixel forensic certification, optical substrate PUF analysis, and high-throughput media pipelines (**Python**, **OpenCV**, **OpenVINO**, **Rust**).
+- **[`priima-kit`](https://github.com/kairasystems/priima-kit)** *(Public · MIT · v1.2.1)* — Deterministic anti-cheating guardrails, cross-family second-opinion code reviews, and high-rigor TDD workflows for AI-assisted engineering. Zero dependencies, verified across Ubuntu & Windows CI.
 
-## Engineering Principles
+## In the Lab *(Private / Stealth)*
 
-- **Safety & Governance First:** Establish validation boundaries, audit trails, and policy gates before granting live execution authority.
-- **Deterministic & Verifiable:** Real tests, static/AST checks, and reproducible artifacts over guesswork.
-- **Fail-Closed by Default:** Strict contracts, bounded resource usage, and zero silent regressions.
+- **HavuMind** *(AI Governance & Safety)* — What happens when you build the control plane, policy boundaries, and verification sandbox *before* an autonomous agent ever receives live execution authority?
+- **Neversame** *(Games & Systemic Worlds)* — A turn-based, grid-driven world powered by an authoritative, memory-safe Rust simulation core (`unsafe_code = "forbid"`) where systems collide and no two runs ever unfold the same way.
+- **Precision Metrology** *(Computer Vision & Forensics)* — Deterministic sub-pixel inspection and physical-surface fingerprinting for domains where "close enough" fails.
+
+## Engineering Ethos
+
+- **Deterministic & Verifiable:** Executable checks, real tests, and reproducible artifacts over guesswork.
+- **Fail-Closed by Default:** Strict contracts, bounded risk, and zero silent regressions.
+- **Built for Craft:** Clean separation between core simulation/logic and presentation.
 
 ---
 
-Founded by [@mikaodell](https://github.com/mikaodell).
+**Connect:** [Kaira Systems on LinkedIn](https://www.linkedin.com/company/kairasystems/) · Founded by [@mikaodell](https://github.com/mikaodell) ([LinkedIn](https://www.linkedin.com/in/mikaodell/))
