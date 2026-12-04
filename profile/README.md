@@ -1,13 +1,19 @@
 ﻿# Kaira Systems
 
-Building **reliable systems**, **developer automation**, **security-first guardrails**, and **open-source tooling** for modern AI-assisted software engineering.
+An independent software house building across disciplines — **games**, **computer-vision metrology**, **AI developer tooling**, and **open-source utilities** — with a shared standard for deterministic engineering.
 
-## Focus Areas
+## What We Build
 
-- **Deterministic AI Engineering Tooling:** Guardrails, static/diff-scoped quality gates, and cross-model verification workflows that prevent silent agent regressions.
-- **Systems & Metrology:** High-precision, verifiable software architectures with clear contracts and reproducible test harnesses.
-- **Security & Fail-Closed Design:** Least-privilege execution, secret-safe diagnostics, and explicit verification before shipping.
+- **Games & Interactive Worlds** — Systemic, turn-based and simulation-driven games built on authoritative **Rust** cores (`unsafe_code = "forbid"`) with **Godot 4** presentation layers (e.g., *Neversame*).
+- **Precision Vision & Metrology** — Deterministic sub-pixel forensic inspection, optical PUF analysis, and high-throughput media pipelines (**Python**, **OpenCV**, **OpenVINO**, **Rust**).
+- **AI Developer Tooling & Open Source** — Mechanical anti-cheating guardrails, cross-model code review runners, and TDD/workflow plugins for AI-assisted engineering (e.g., [`priima-kit`](https://github.com/kairasystems/priima-kit)).
+
+## Engineering Principles
+
+- **Deterministic & Verifiable:** Real tests, AST/static checks, and reproducible artifacts over guesswork.
+- **Fail-Closed by Default:** Strict contracts, bounded resource usage, and zero silent regressions.
+- **Built for Craft:** Clean separation between simulation/core logic and presentation.
 
 ---
 
-Maintained by [@mikaodell](https://github.com/mikaodell).
+Founded by [@mikaodell](https://github.com/mikaodell).
