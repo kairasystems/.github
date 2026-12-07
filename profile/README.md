@@ -1,10 +1,10 @@
-﻿# Kaira Systems
+# Kaira Systems
 
 An independent Finnish software house building **open-source AI developer tooling**, **security-first systems**, and **simulation-driven games** — united by deterministic, verifiable engineering.
 
 ## Open Source
 
-- **[`priima-kit`](https://github.com/kairasystems/priima-kit)** *(Public · MIT · v1.2.1)* — Deterministic anti-cheating guardrails, cross-family second-opinion code reviews, and high-rigor TDD workflows for AI-assisted engineering. Zero dependencies, verified across Ubuntu & Windows CI.
+- **[`kaira-kit`](https://github.com/kairasystems/kaira-kit)** *(Public · MIT)* — Deterministic anti-cheating guardrails, cross-family second-opinion code reviews, and high-rigor TDD workflows for AI-assisted engineering. Zero dependencies, verified across Ubuntu & Windows CI.
 
 ## In the Lab *(Private / Stealth)*
 
