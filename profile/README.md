@@ -5,6 +5,8 @@ An independent Finnish software house building **open-source AI developer toolin
 ## Open Source
 
 - **[`kaira-kit`](https://github.com/kairasystems/kaira-kit)** *(Public · MIT)* — Deterministic anti-cheating guardrails, cross-family second-opinion code reviews, and high-rigor TDD workflows for AI-assisted engineering. Zero dependencies, verified across Ubuntu & Windows CI.
+- **[`kaira-doc`](https://github.com/kairasystems/kaira-doc)** *(Public · MIT)* — Deterministic documentation, archiving ADR, licensing governance, and opt-in EU CRA / SOC 2 verification suite pairing a zero-dependency `doc-guard` CLI with progressive-disclosure agent skills.
+- **[`kaira-audit`](https://github.com/kairasystems/kaira-audit)** *(Public · MIT)* — Deterministic, secret-safe, graph-backed SARIF security and architecture audit workbench CLI and read-only localhost viewer with zero runtime dependencies.
 
 ## In the Lab *(Private / Stealth)*
 
