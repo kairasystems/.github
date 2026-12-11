@@ -7,6 +7,13 @@ const TRACKING_TITLE = "[OSS Monitor] Kaira Systems OSS Status";
 const API_BASE = "https://api.github.com";
 const STATE_PREFIX = "<!-- oss-monitor-state: ";
 const STATE_SUFFIX = " -->";
+const FAILED_CONCLUSIONS = new Set([
+  "failure",
+  "timed_out",
+  "cancelled",
+  "action_required",
+  "startup_failure",
+]);
 
 const token = process.env.GITHUB_TOKEN;
 if (!token) {
@@ -42,10 +49,29 @@ async function ghFetch(path, options = {}) {
 function summarizeChecks(checkRuns) {
   if (!checkRuns.length) return "none";
   if (checkRuns.some((c) => c.status !== "completed")) return "pending";
-  const failed = checkRuns.some((c) =>
-    ["failure", "timed_out", "cancelled", "action_required", "startup_failure"].includes(c.conclusion)
-  );
+  const failed = checkRuns.some((c) => FAILED_CONCLUSIONS.has(c.conclusion));
   return failed ? "failure" : "success";
+}
+
+/** Collect latest completed default-branch workflow failures per workflow ID. */
+function collectDefaultBranchCiFailures(repoName, workflowRuns) {
+  const seenWorkflows = new Set();
+  const ciFailures = {};
+  for (const run of workflowRuns || []) {
+    if (run.status !== "completed") continue;
+    if (repoName === TRACKING_REPO && run.name === "OSS Monitor") continue;
+    if (seenWorkflows.has(run.workflow_id)) continue;
+    seenWorkflows.add(run.workflow_id);
+    if (FAILED_CONCLUSIONS.has(run.conclusion)) {
+      const wfKey = run.name || String(run.workflow_id);
+      ciFailures[wfKey] = {
+        conclusion: run.conclusion,
+        url: run.html_url,
+        runId: run.id,
+      };
+    }
+  }
+  return ciFailures;
 }
 
 /** Collect public repo state across the organization. */
@@ -57,11 +83,14 @@ async function collectSnapshot() {
   const snapshot = {};
   for (const repo of activeRepos) {
     const name = repo.name;
-    const [{ data: pulls }, { data: issuesRaw }, { data: commentsRaw }, relRes] = await Promise.all([
+    const [{ data: pulls }, { data: issuesRaw }, { data: commentsRaw }, relRes, runsRes] = await Promise.all([
       ghFetch(`/repos/${ORG}/${name}/pulls?state=open&per_page=50`),
       ghFetch(`/repos/${ORG}/${name}/issues?state=open&per_page=50`),
       ghFetch(`/repos/${ORG}/${name}/issues/comments?since=${encodeURIComponent(since)}&per_page=50`),
       ghFetch(`/repos/${ORG}/${name}/releases/latest`, { allowStatuses: [404] }),
+      ghFetch(`/repos/${ORG}/${name}/actions/runs?branch=${encodeURIComponent(repo.default_branch)}&per_page=20`, {
+        allowStatuses: [404],
+      }),
     ]);
 
     const prs = {};
@@ -96,6 +125,8 @@ async function collectSnapshot() {
       };
     }
 
+    const ciFailures = collectDefaultBranchCiFailures(name, runsRes.data?.workflow_runs);
+
     snapshot[name] = {
       stars: repo.stargazers_count,
       forks: repo.forks_count,
@@ -103,6 +134,7 @@ async function collectSnapshot() {
       prs,
       issues,
       recentComments,
+      ciFailures,
     };
   }
   return snapshot;
@@ -171,6 +203,20 @@ function computeDeltas(prev, curr) {
       }
     }
 
+    const prevCi = p.ciFailures || {};
+    const currCi = c.ciFailures || {};
+    for (const [wf, info] of Object.entries(currCi)) {
+      const oldInfo = prevCi[wf];
+      if (!oldInfo || oldInfo.runId !== info.runId || oldInfo.conclusion !== info.conclusion) {
+        lines.push(`- **${repo}** CI failed on default branch: [${wf}](${info.url}) (${info.conclusion})`);
+      }
+    }
+    for (const wf of Object.keys(prevCi)) {
+      if (!currCi[wf]) {
+        lines.push(`- **${repo}** CI recovered on default branch: ${wf}`);
+      }
+    }
+
     if (c.stars !== p.stars) {
       lines.push(`- **${repo}** Stars: ${p.stars} -> ${c.stars}`);
     }
@@ -187,21 +233,28 @@ function computeDeltas(prev, curr) {
 /** Render markdown status overview and embedded state block. */
 function renderIssueBody(snapshot) {
   const rows = [
-    "| Repository | Open PRs | Open Issues | Stars | Forks | Latest Release |",
-    "|---|---:|---:|---:|---:|---|",
+    "| Repository | Open PRs | Open Issues | CI | Stars | Forks | Latest Release |",
+    "|---|---:|---:|---|---:|---:|---|",
   ];
   const details = [];
 
   for (const [repo, s] of Object.entries(snapshot)) {
     const prCount = Object.keys(s.prs).length;
     const issueCount = Object.keys(s.issues).length;
-    rows.push(`| [${repo}](https://github.com/${ORG}/${repo}) | ${prCount} | ${issueCount} | ${s.stars} | ${s.forks} | ${s.release || "—"} |`);
+    const ciFailCount = Object.keys(s.ciFailures || {}).length;
+    const ciStatus = ciFailCount === 0 ? "OK" : `FAIL (${ciFailCount})`;
+    rows.push(
+      `| [${repo}](https://github.com/${ORG}/${repo}) | ${prCount} | ${issueCount} | ${ciStatus} | ${s.stars} | ${s.forks} | ${s.release || "—"} |`
+    );
 
     for (const [num, pr] of Object.entries(s.prs)) {
       details.push(`- **${repo}** PR #${num} (${pr.author}, CI: \`${pr.ci}\`${pr.draft ? ", draft" : ""}): [${pr.title}](${pr.url})`);
     }
     for (const [num, iss] of Object.entries(s.issues)) {
       details.push(`- **${repo}** Issue #${num} (${iss.author}): [${iss.title}](${iss.url})`);
+    }
+    for (const [wf, info] of Object.entries(s.ciFailures || {})) {
+      details.push(`- **${repo}** CI failure on default branch: [${wf}](${info.url}) (\`${info.conclusion}\`)`);
     }
   }
 
@@ -211,7 +264,9 @@ function renderIssueBody(snapshot) {
     "",
     rows.join("\n"),
     "",
-    details.length ? "## Open PRs & Issues\n\n" + details.join("\n") : "## Open PRs & Issues\n\nNo open PRs or issues.",
+    details.length
+      ? "## Open PRs, Issues & CI Failures\n\n" + details.join("\n")
+      : "## Open PRs, Issues & CI Failures\n\nNo open PRs, issues, or CI failures.",
     "",
     `${STATE_PREFIX}${safeJson}${STATE_SUFFIX}`,
   ].join("\n");
